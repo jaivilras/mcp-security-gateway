@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mcp-security-gateway"
+version = "1.0.0"
+description = "Policy-enforcing MCP proxy whose guarantees hold even when the model is fully attacker-controlled."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Jaime Villar Rasero" }]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3,<3",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1.0",
+    "hypothesis>=6.100",
+    "ruff>=0.9",
+    "mypy>=1.13",
+    "types-PyYAML",
+]
+demo = ["pillow>=10"]
+
+[project.scripts]
+mcp-gateway = "gateway.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gateway", "lab", "eval"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "guarantee: tests that directly verify one of the guarantees G1 to G5",
+    "stdio: tests that spawn real MCP subprocesses over stdio",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "."]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "C4", "PL"]
+ignore = [
+    "PLR2004", # magic values are fine in tests and thresholds
+    "PLR0913", # explicit keyword arguments beat config objects here
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "S101",    # assert is used for internal invariants and in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLC0415"]
+"lab/**" = ["S105", "S106"]
+"eval/**" = ["S105", "S106", "S310", "S311"]
+"demo/**" = ["S", "PLC0415"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["src", "."]
+files = ["src/gateway", "lab", "eval"]
+explicit_package_bases = true
