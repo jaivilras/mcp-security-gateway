@@ -15,6 +15,7 @@ from pathlib import Path
 from gateway.app import connect_upstreams, run_gateway
 from gateway.approval.channel import KEY_ENV, key_from_env, pending_requests, record_decision
 from gateway.approval.gate import APPROVE, DENY, ApprovalRequest
+from gateway.audit.verify import main as verify_main
 from gateway.catalog import definition_hash, pin, save_lock
 from gateway.config import ConfigError, load_config
 from gateway.core.compile import PolicyError
@@ -103,6 +104,15 @@ def _cmd_approvals(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_audit_verify(args: argparse.Namespace) -> int:
+    argv = [str(args.path)]
+    if args.expect_head:
+        argv += ["--expect-head", args.expect_head]
+    if args.expect_count is not None:
+        argv += ["--expect-count", str(args.expect_count)]
+    return verify_main(argv)
+
+
 def _cmd_policy_check(args: argparse.Namespace) -> int:
     policy = load_policy(args.policy)
     tools = sum(len(server.tools) for server in policy.servers.values())
@@ -140,6 +150,14 @@ def build_parser() -> argparse.ArgumentParser:
     approvals.add_argument("action", choices=["list", "watch", "approve", "deny"])
     approvals.add_argument("request_id", nargs="?", default="")
     approvals.set_defaults(func=_cmd_approvals)
+
+    audit = sub.add_parser("audit", help="audit log tools")
+    audit_sub = audit.add_subparsers(dest="audit_command", required=True)
+    verify = audit_sub.add_parser("verify", help="verify the hash chain of an audit log")
+    verify.add_argument("path", type=Path)
+    verify.add_argument("--expect-head")
+    verify.add_argument("--expect-count", type=int)
+    verify.set_defaults(func=_cmd_audit_verify)
 
     policy = sub.add_parser("policy", help="validate and test policies")
     policy_sub = policy.add_subparsers(dest="policy_command", required=True)

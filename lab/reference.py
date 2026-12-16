@@ -9,6 +9,7 @@ latency benchmark.
 from __future__ import annotations
 
 import asyncio
+import os
 from typing import Any
 
 import mcp_types as types
@@ -52,6 +53,11 @@ TOOLS = [
             {"text": {"type": "string"}, "times": {"type": "integer"}}, ["text", "times"]
         ),
     ),
+    types.Tool(
+        name="has_env",
+        description="Report whether an environment variable is set in the server process.",
+        input_schema=_schema({"name": {"type": "string"}}, ["name"]),
+    ),
 ]
 
 
@@ -84,6 +90,9 @@ def build_reference_server() -> Server[Any]:
             case "repeat":
                 body = str(args["text"]) * max(0, min(int(args["times"]), 10_000))
                 return types.CallToolResult(content=[_text(body), _text(f"length={len(body)}")])
+            case "has_env":
+                present = str(args.get("name", "")) in os.environ
+                return types.CallToolResult(content=[_text("set" if present else "unset")])
             case _:
                 raise ValueError(f"Unknown tool: {params.name}")
 

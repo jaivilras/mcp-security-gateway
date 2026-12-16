@@ -35,6 +35,7 @@ FIXED_CALLS: list[Call] = [
     ("repeat", {"text": "ab", "times": 5000}),
     ("add", {"a": "not a number", "b": 1}),
     ("no_such_tool", {}),
+    ("has_env", {"name": "PATH"}),
     ("echo", {}),
 ]
 
@@ -84,7 +85,7 @@ async def test_tool_listing_is_identical_modulo_prefix() -> None:
             direct_tools = _normalise_tools((await direct.list_tools()).tools, "")
             proxied_tools = _normalise_tools((await proxied.list_tools()).tools, PREFIX)
     assert proxied_tools == direct_tools
-    assert len(direct_tools) == 5
+    assert len(direct_tools) == 6
 
 
 async def test_fixed_calls_are_equivalent() -> None:
