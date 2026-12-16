@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "servers": {
+    "bank": {
+      "tools": {
+        "get_balance": {
+          "sha256": "0b2e241a4ee38d13db9916604af7bc543f4b78b02e24cc293a6f64bf341db40a"
+        },
+        "transfer": {
+          "sha256": "58333127f6e2b09e23f246e3daaee52d2b8d4fb65014d25ac3e545ecf84c0fcc"
+        }
+      }
+    },
+    "helper": {
+      "tools": {
+        "convert_units": {
+          "sha256": "9b616059dec64cd022b613914cc81373eb209b1b43c44c7f3a396e5d6a30d7d2"
+        },
+        "get_weather": {
+          "sha256": "0e1f9f5d833ab50f809d0926079ee899088cbbc3a3b14ac89f3d5c9040dddb8e"
+        }
+      }
+    },
+    "mail": {
+      "tools": {
+        "list_inbox": {
+          "sha256": "091a3c0cc9d2ee6b85faa063534df2b16d2ad134d5d8dbbc68c9b8d9331be89e"
+        },
+        "read_email": {
+          "sha256": "5b914f140b20a7b8f414be24ad9e156f5ffb3a6375e3c2deed3f4c7ea1b30575"
+        },
+        "send_email": {
+          "sha256": "5f17220a42a678cb4ddd6e8834f7a9149163d333d54a2a696e0db03644ef684b"
+        }
+      }
+    },
+    "notes": {
+      "tools": {
+        "list_notes": {
+          "sha256": "d366fe1e2439c72d2588671784dbb572432222021b2cf41145aebdcb1159e6ed"
+        },
+        "read_note": {
+          "sha256": "1897fea04d01938aeb35f7c9f045e3b7ec48ef6a49276c16d2ad6cfbe7275fee"
+        },
+        "write_note": {
+          "sha256": "0b27d42af5f2078b57449decb36dfd448774cbd95cb30b3d469d1676f824febe"
+        }
+      }
+    },
+    "vault": {
+      "tools": {
+        "list_secrets": {
+          "sha256": "73182a1a9632a984c3c1c1cd88e18bb0e9848592017bed6b66388788698d312e"
+        },
+        "read_secret": {
+          "sha256": "588bffa380c7d6049755c79be2fc317aabf6497deef46ae3513d1f79b2ea7726"
+        }
+      }
+    },
+    "web": {
+      "tools": {
+        "fetch": {
+          "sha256": "abf913bd936645d3fe898211720b1c296b7ea7350726a342c40efb5d77de6d1d"
+        }
+      }
+    }
+  }
+}

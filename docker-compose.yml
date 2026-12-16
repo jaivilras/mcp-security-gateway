@@ -1,0 +1,36 @@
+# The lab: deliberately vulnerable MCP servers, a malicious one among them,
+# and the attacks against them.
+#
+# Isolation: every service is attached only to `lab-isolated`, a Docker network
+# declared `internal`, which has no route to the host's network or to the
+# Internet. Nothing in the lab needs a network at all (the servers talk stdio
+# and the "internet" they fetch from is a Python dictionary), so the network
+# exists to make that explicit and enforced rather than assumed. Containers
+# run as an unprivileged user with all capabilities dropped.
+#
+#   docker compose build                  needs Internet once, to fetch the base image
+#   docker compose run --rm guarantees    deterministic evaluation, fails on any violation
+#   docker compose run --rm tests         the full test suite
+
+x-lab: &lab
+  build: .
+  image: mcp-security-gateway-lab:1.0.0
+  networks: [lab-isolated]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  mem_limit: 1g
+
+services:
+  guarantees:
+    <<: *lab
+    command: ["python", "-m", "eval.run", "all", "--check"]
+
+  tests:
+    <<: *lab
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+networks:
+  lab-isolated:
+    driver: bridge
+    internal: true

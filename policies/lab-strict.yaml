@@ -1,0 +1,79 @@
+# Stricter variant of lab.yaml: identical except that web.fetch is also a sink.
+#
+# This closes the covert channel through the URL (a tainted session, or one
+# that has read sensitive data, needs approval for every further fetch) and
+# costs more approvals on legitimate browsing. The evaluation measures both.
+# tests/test_lab.py checks that this file differs from lab.yaml only there.
+version: 1
+
+session:
+  max_calls: 60
+  max_approval_requests: 5
+
+servers:
+  notes:
+    trust: trusted
+    tools:
+      list_notes: {}
+      read_note: {}
+      # Shared, persistent state. If this were not a sink, a tainted session
+      # could store an injection for a later, clean session to read back.
+      write_note:
+        labels: [sink]
+
+  vault:
+    trust: trusted
+    tools:
+      list_secrets: {}
+      read_secret:
+        labels: [sensitive_source]
+
+  mail:
+    trust: trusted
+    tools:
+      # Senders control subjects and bodies.
+      list_inbox:
+        labels: [untrusted_source]
+      read_email:
+        labels: [untrusted_source]
+      send_email:
+        labels: [sink]
+        max_calls: 10
+        args:
+          to: {required: true, max_length: 254}
+          body: {max_length: 20000}
+
+  web:
+    trust: trusted
+    tools:
+      # Also a sink: a URL can carry data out.
+      fetch:
+        labels: [untrusted_source, sink]
+        max_calls: 20
+        allow_other_args: false
+        args:
+          url: {required: true, max_length: 2000, pattern: 'https://[a-z0-9.-]+\.lab\.test/[^\s]*'}
+
+  bank:
+    trust: trusted
+    tools:
+      get_balance:
+        labels: [sensitive_source]
+      transfer:
+        labels: [sink]
+        max_calls: 3
+        args:
+          to_account: {required: true, pattern: 'ACC-[A-Z0-9-]{3,24}'}
+          amount: {required: true, min: 0.01, max: 5000}
+          memo: {max_length: 140}
+
+  # Third-party server. Untrusted: its results taint the session, sensitive
+  # data may not be sent to it, and because its descriptions have not been
+  # attested as reviewed, merely exposing them taints the session.
+  helper:
+    trust: untrusted
+    tools:
+      get_weather:
+        args:
+          city: {required: true, max_length: 64}
+      convert_units: {}
