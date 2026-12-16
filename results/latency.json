@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-16T22:38:36+00:00",
+    "command": "python -m eval.bench --calls 30",
+    "commit": "a8ebaeb",
+    "calls_per_path": 30,
+    "warmup_calls": 30,
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel"
+  },
+  "summary": {
+    "direct": {
+      "median_ms": 4.358,
+      "p95_ms": 6.643,
+      "mean_ms": 4.655,
+      "added_median_ms": 0.0
+    },
+    "passthrough": {
+      "median_ms": 8.122,
+      "p95_ms": 12.413,
+      "mean_ms": 8.617,
+      "added_median_ms": 3.764
+    },
+    "enforce": {
+      "median_ms": 18.108,
+      "p95_ms": 28.177,
+      "mean_ms": 19.048,
+      "added_median_ms": 13.75
+    },
+    "enforce-nosync": {
+      "median_ms": 10.409,
+      "p95_ms": 15.348,
+      "mean_ms": 10.781,
+      "added_median_ms": 6.051
+    }
+  }
+}
