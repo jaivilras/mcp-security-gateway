@@ -21,7 +21,7 @@ from gateway.proxy.upstream import Upstream
 
 logger = logging.getLogger(__name__)
 
-Forward = Callable[[], Awaitable[types.CallToolResult]]
+Forward = Callable[[dict[str, Any]], Awaitable[types.CallToolResult]]
 Catalogs = Mapping[str, list[types.Tool] | None]
 
 
@@ -34,7 +34,8 @@ class Interceptor(Protocol):
     async def intercept(
         self, server: str, tool: str, arguments: dict[str, Any], forward: Forward | None
     ) -> types.CallToolResult:
-        """Decide on a call. ``forward`` is ``None`` when no such upstream exists."""
+        """Decide on a call. ``forward`` sends the arguments it is given to the
+        upstream; it is ``None`` when no such upstream exists."""
         ...
 
 
@@ -48,6 +49,7 @@ class Router:
         self._interceptor = interceptor
         # One call at a time per session: see docs/decisions.md D5.
         self._lock = asyncio.Lock()
+        self._catalogs_filtered = False
 
     async def _live_catalogs(self) -> dict[str, list[types.Tool] | None]:
         catalogs: dict[str, list[types.Tool] | None] = {}
@@ -61,14 +63,17 @@ class Router:
                 catalogs[name] = None
         return catalogs
 
+    async def _visible(self) -> Mapping[str, list[types.Tool]]:
+        catalogs = await self._live_catalogs()
+        if self._interceptor is None:
+            return {name: tools or [] for name, tools in catalogs.items()}
+        visible = await self._interceptor.filter_catalogs(catalogs)
+        self._catalogs_filtered = True
+        return visible
+
     async def list_tools(self) -> list[types.Tool]:
         async with self._lock:
-            catalogs = await self._live_catalogs()
-            visible: Mapping[str, list[types.Tool]]
-            if self._interceptor is None:
-                visible = {name: tools or [] for name, tools in catalogs.items()}
-            else:
-                visible = await self._interceptor.filter_catalogs(catalogs)
+            visible = await self._visible()
             return [
                 tool.model_copy(update={"name": expose(server, tool.name)})
                 for server, tools in visible.items()
@@ -83,13 +88,16 @@ class Router:
             forward: Forward | None = None
             if upstream is not None:
 
-                async def _forward() -> types.CallToolResult:
-                    return await upstream.call_tool(tool, arguments)
+                async def _forward(payload: dict[str, Any]) -> types.CallToolResult:
+                    return await upstream.call_tool(tool, payload)
 
                 forward = _forward
 
             if self._interceptor is not None:
+                if not self._catalogs_filtered:
+                    # An agent that calls before listing still gets its catalog verified.
+                    await self._visible()
                 return await self._interceptor.intercept(server, tool, arguments, forward)
             if forward is None:
                 raise MCPError(types.INVALID_PARAMS, f"Unknown tool: {name}")
-            return await forward()
+            return await forward(arguments)

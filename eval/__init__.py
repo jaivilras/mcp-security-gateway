@@ -1,1 +1,1 @@
-﻿"""Attack scenarios, adversaries and metrics."""
+"""Attack scenarios, adversaries and metrics."""

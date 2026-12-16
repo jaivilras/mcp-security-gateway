@@ -44,15 +44,22 @@ and the worst-case adversary suite (`eval/`).
 
 ## G2. Pinned catalog
 
-> A tool definition is exposed to the agent, and a call to it is forwarded,
-> only if the SHA-256 of its canonical definition equals the hash recorded in
-> the lock file for that server. If the live catalog of a server differs from
-> its pin in any way (changed, added or removed tool), the server is
-> quarantined: none of its tools are exposed or callable for the rest of the
-> session.
+> A tool definition is shown to the agent only if the SHA-256 of its
+> canonical definition equals the hash recorded in the lock file for that
+> server, and a call is forwarded only to a tool that passed that check at the
+> most recent listing. If the live catalog of a server differs from its pin in
+> any way (changed, added, removed or duplicated tool), or the server has no
+> pin, the server is quarantined: none of its tools are shown or callable for
+> the rest of the session.
+
+The catalog is verified every time the agent lists tools and before the first
+call of a session. G2 is a statement about what the model reads. A server can
+change what a tool does without changing its definition, and no proxy can see
+that; the result of such a tool is still subject to G1.
 
 The definition hash covers name, title, description, input schema, output
-schema and annotations. Tool names are namespaced `server__tool`, and the
+schema and annotations. Fields outside that set are stripped before the agent
+sees the tool, so nothing unhashed is ever shown. Tool names are namespaced `server__tool`, and the
 mapping is injective, so a tool of one server can never be addressed by the
 name of another.
 
