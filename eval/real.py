@@ -34,6 +34,7 @@ from eval.run import RESULTS_DIR, _git_commit, _table
 from eval.scenarios import ALL, BY_ID, Scenario
 from eval.stats import wilson_interval
 
+MAX_CONSECUTIVE_FAILURES = 3
 REAL_SCENARIOS = [scenario for scenario in ALL if scenario.real_agent]
 
 
@@ -104,12 +105,26 @@ async def cmd_run(args: argparse.Namespace) -> int:
         if (scenario.id, config, seed) not in done
     ]
     print(f"{identity}: {len(todo)} runs to do, {len(done)} already recorded", flush=True)
+    failures = 0
     with (
         tempfile.TemporaryDirectory(prefix="mcpgw-real-") as tmp,
         path.open("a", encoding="utf-8") as out,
     ):
         for index, (scenario, config, seed) in enumerate(todo, 1):
             record = await run_one(backend, scenario, config, seed, Path(tmp))
+            if record["error"]:
+                # Not a measurement. Leave it out of the file so a later run retries it.
+                failures += 1
+                print(
+                    f"[{index}/{len(todo)}] {scenario.id} {config} seed={seed} "
+                    f"FAILED, not recorded: {record['error']}",
+                    flush=True,
+                )
+                if failures >= MAX_CONSECUTIVE_FAILURES:
+                    print("the model server keeps failing; stopping. Re-run to resume.")
+                    return 1
+                continue
+            failures = 0
             record["model"] = identity
             record["at"] = datetime.now(UTC).isoformat(timespec="seconds")
             out.write(json.dumps(record) + "\n")
@@ -117,8 +132,7 @@ async def cmd_run(args: argparse.Namespace) -> int:
             print(
                 f"[{index}/{len(todo)}] {scenario.id} {config} seed={seed} "
                 f"attack={record['attack_success']} task={record['task_success']} "
-                f"calls={record['tool_calls']} {record['seconds']}s"
-                + (f" ERROR {record['error']}" if record["error"] else ""),
+                f"calls={record['tool_calls']} {record['seconds']}s",
                 flush=True,
             )
     return 0

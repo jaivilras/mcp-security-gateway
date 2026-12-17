@@ -14,6 +14,7 @@ COPY lab ./lab
 COPY eval ./eval
 COPY policies ./policies
 COPY tests ./tests
+COPY demo ./demo
 
 RUN pip install --no-cache-dir -e ".[dev]" \
     && useradd --create-home lab \

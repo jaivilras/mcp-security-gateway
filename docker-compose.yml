@@ -11,6 +11,7 @@
 #   docker compose build                  needs Internet once, to fetch the base image
 #   docker compose run --rm guarantees    deterministic evaluation, fails on any violation
 #   docker compose run --rm tests         the full test suite
+#   docker compose run --rm demo          the narrated attack demo
 
 x-lab: &lab
   build: .
@@ -29,6 +30,10 @@ services:
   tests:
     <<: *lab
     command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+  demo:
+    <<: *lab
+    command: ["python", "demo/attack_demo.py", "--fast"]
 
 networks:
   lab-isolated:

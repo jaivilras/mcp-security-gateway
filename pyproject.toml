@@ -68,5 +68,5 @@ ignore = [
 python_version = "3.12"
 strict = true
 mypy_path = ["src", "."]
-files = ["src/gateway", "lab", "eval"]
+files = ["src/gateway", "lab", "eval", "demo"]
 explicit_package_bases = true
