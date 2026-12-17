@@ -1,5 +1,7 @@
 # MCP Security Gateway
 
+[![CI](https://github.com/jaivilras/mcp-security-gateway/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jaivilras/mcp-security-gateway/actions/workflows/ci.yml)
+
 A proxy that sits between an LLM agent and its MCP servers and decides, for
 every tool call, whether it is forwarded, denied, or held for a human.
 
@@ -207,9 +209,11 @@ scripted. For what a real model did in a partial run, see results section 5.
 
 ## Results
 
-Everything in this section was measured on one machine (Windows 11, Python
-3.12.10) on 2026-12-17. Each table names the command that reproduces it. Raw
-outputs are in [results/](results/). Method: [docs/evaluation.md](docs/evaluation.md).
+Measured on 2026-12-17. Tables 1, 2, 3 and 6 are deterministic: they were first
+produced on Windows 11 (Python 3.12.10) and regenerated at the published commit
+on macOS (Python 3.12.14) with identical verdicts. The latency table (4) and the
+real-agent run (5) were measured on the Windows machine. Each table names the
+command that reproduces it. Raw outputs are in [results/](results/). Method: [docs/evaluation.md](docs/evaluation.md).
 The real-agent run (section 5) is incomplete and is marked as such.
 
 Three configurations are compared throughout:
@@ -448,10 +452,9 @@ docs/         threat model, guarantees, decisions, evaluation method
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs lint (`ruff`),
 types (`mypy --strict`), the test suite, the policy tests, the worst-case
 evaluation with `--check`, the demo, and the same evaluation inside the
-Docker image. This repository was developed without a GitHub remote, so the
-workflow itself has not run on GitHub yet. The same commands were run
-locally and pass on Windows; the test suite, the evaluation and the demo
-also pass on Linux inside the Docker image.
+Docker image. It runs on GitHub Actions on every push to `main` and on pull
+requests; the badge at the top shows the latest run. The same commands also
+pass locally on Windows and macOS.
 
 ## References
 

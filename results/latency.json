@@ -7,7 +7,8 @@
     "warmup_calls": 30,
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26100-SP0",
-    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel"
+    "processor": "Intel64 Family 6 Model 197 Stepping 2, GenuineIntel",
+    "commit_note": "1b35114 was rewritten before publication; the measured code is identical to published commit 4e40e0d in src/, lab/, policies/ and eval/bench.py"
   },
   "summary": {
     "direct": {
