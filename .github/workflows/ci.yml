@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[dev]"
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Types
+        run: mypy
+
+      - name: Tests
+        run: pytest -q
+
+      # The steps below are the guarantees, checked the way the README states them.
+      - name: Policies are tested code (G5)
+        run: |
+          mcp-gateway policy test policies/lab.tests.yaml
+          mcp-gateway policy test policies/lab-strict.tests.yaml
+
+      - name: Worst-case adversary finds no violation (G1 to G4)
+        run: python -m eval.run all --check
+
+      - name: Demo runs end to end over stdio
+        run: python demo/attack_demo.py --fast
+
+  lab-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the lab image
+        run: docker compose build
+      - name: Guarantees inside the isolated network
+        run: docker compose run --rm guarantees
