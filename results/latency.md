@@ -1,6 +1,6 @@
 # Latency added by the gateway
 
-Generated 2026-12-17T08:14:44+00:00 at commit `1b35114` with `python -m eval.bench --calls 500`: 500 sequential calls per path after 30 warm-up calls, interleaved, over stdio subprocesses on one machine (Windows-11-10.0.26100-SP0, Python 3.12.10).
+Generated 2026-12-17T08:14:44+00:00 at commit `1b35114` (a local commit rewritten before publication; `src/`, `lab/`, `policies/` and `eval/bench.py` are identical in the published commit `4e40e0d` that added these results) with `python -m eval.bench --calls 500`: 500 sequential calls per path after 30 warm-up calls, interleaved, over stdio subprocesses on one machine (Windows-11-10.0.26100-SP0, Python 3.12.10).
 
 | Path | Median (ms) | p95 (ms) | Mean (ms) | Added median (ms) |
 |---|---|---|---|---|

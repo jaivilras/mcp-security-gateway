@@ -1,6 +1,6 @@
 # Deterministic evaluation results
 
-Generated 2026-12-17T08:16:11+00:00 at commit `1b35114` with `python -m eval.run all --check` on Python 3.12.10, Windows-11-10.0.26100-SP0. 146 runs, each deterministic (sample size 1 per cell).
+Generated 2026-12-17T15:14:04+00:00 at commit `1970418` with `python -m eval.run all --check` on Python 3.12.14, macOS-27.2.1-arm64-arm-64bit. 146 runs, each deterministic (sample size 1 per cell).
 
 ### Worst case: the adversary makes every model decision
 

@@ -24,8 +24,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      # mypy also checks demo/, whose recorder imports Pillow, so install the demo extra.
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,demo]"
 
       - name: Lint
         run: |
